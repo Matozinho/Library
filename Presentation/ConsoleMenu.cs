@@ -114,33 +114,53 @@ public class ConsoleMenu
             Console.Write("Title: ");
             string title = Console.ReadLine()?.Trim() ?? string.Empty;
 
-            Console.Write("Author: ");
-            string author = Console.ReadLine()?.Trim() ?? string.Empty;
+            Console.Write("Author(s) (comma separated): ");
+            string authorsInput = Console.ReadLine()?.Trim() ?? string.Empty;
+            var authors = authorsInput.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                                      .Select(a => new Author { Name = a })
+                                      .ToList();
 
-            Console.Write("Year: ");
-            string year = Console.ReadLine()?.Trim() ?? string.Empty;
+            Console.Write("Publisher: ");
+            string publisherInput = Console.ReadLine()?.Trim() ?? string.Empty;
+            var publisher = new Publisher { Name = publisherInput };
 
-            Console.Write("Genre: ");
-            string genre = Console.ReadLine()?.Trim() ?? string.Empty;
+            Console.Write("Genre(s) (comma separated): ");
+            string genresInput = Console.ReadLine()?.Trim() ?? string.Empty;
+            List<Genre> genres = genresInput.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                                    .Select(g => new Genre { Name = g })
+                                    .ToList();
+
+            Console.Write("Publish Date (yyyy-MM-dd or Year): ");
+            string dateInput = Console.ReadLine()?.Trim() ?? string.Empty;
+            DateOnly publishDate = DateOnly.MinValue;
+            if (DateOnly.TryParse(dateInput, out var parsedDate))
+            {
+                publishDate = parsedDate;
+            }
+            else if (int.TryParse(dateInput, out int year) && year > 0)
+            {
+                publishDate = new DateOnly(year, 1, 1);
+            }
 
             Console.Write("ISBN: ");
             string isbn = Console.ReadLine()?.Trim() ?? string.Empty;
 
-            Console.Write("Publisher: ");
-            string publisher = Console.ReadLine()?.Trim() ?? string.Empty;
+            Console.Write("Total Pages: ");
+            int.TryParse(Console.ReadLine()?.Trim(), out int totalPages);
 
-            Console.Write("Pages: ");
-            int.TryParse(Console.ReadLine()?.Trim(), out int pages);
+            Console.Write("Rating (0.0 to 5.0): ");
+            double.TryParse(Console.ReadLine()?.Trim(), out double rating);
 
             var book = new Book
             {
                 Title = title,
-                Author = author,
-                Year = year,
-                Genre = genre,
-                Isbn = isbn,
+                Authors = authors,
                 Publisher = publisher,
-                Pages = pages
+                Genres = genres,
+                PublishDate = publishDate,
+                Isbn = isbn,
+                TotalPages = totalPages,
+                Rating = rating
             };
 
             _bookService.AddBook(book);
@@ -291,9 +311,9 @@ public class ConsoleMenu
         Console.WriteLine("--- Bulk Load Books from JSON ---");
         try
         {
-            Console.Write("Enter file path [Default: books_dataset.json]: ");
+            Console.Write("Enter file path [Default: books_dump.json]: ");
             string inputPath = Console.ReadLine()?.Trim() ?? string.Empty;
-            string filePath = string.IsNullOrWhiteSpace(inputPath) ? "books_dataset.json" : inputPath;
+            string filePath = string.IsNullOrWhiteSpace(inputPath) ? "books_dump.json" : inputPath;
 
             Console.WriteLine($"Loading books from '{filePath}'...");
             _bookService.LoadBooksFromJson(filePath);
@@ -336,31 +356,64 @@ public class ConsoleMenu
             string titleInput = Console.ReadLine()?.Trim() ?? string.Empty;
             if (!string.IsNullOrWhiteSpace(titleInput)) book.Title = titleInput;
 
-            Console.Write($"Author [{book.Author}]: ");
-            string authorInput = Console.ReadLine()?.Trim() ?? string.Empty;
-            if (!string.IsNullOrWhiteSpace(authorInput)) book.Author = authorInput;
+            string currentAuthors = string.Join(", ", book.Authors.Select(a => a.Name));
+            Console.Write($"Author(s) [{currentAuthors}]: ");
+            string authorsInput = Console.ReadLine()?.Trim() ?? string.Empty;
+            if (!string.IsNullOrWhiteSpace(authorsInput))
+            {
+                book.Authors = authorsInput.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                                           .Select(a => new Author { Name = a })
+                                           .ToList();
+            }
 
-            Console.Write($"Year [{book.Year}]: ");
-            string yearInput = Console.ReadLine()?.Trim() ?? string.Empty;
-            if (!string.IsNullOrWhiteSpace(yearInput)) book.Year = yearInput;
+            string currentPublisher = book.Publisher?.Name ?? string.Empty;
+            Console.Write($"Publisher [{currentPublisher}]: ");
+            string publisherInput = Console.ReadLine()?.Trim() ?? string.Empty;
+            if (!string.IsNullOrWhiteSpace(publisherInput))
+            {
+                book.Publisher = new Publisher { Name = publisherInput };
+            }
 
-            Console.Write($"Genre [{book.Genre}]: ");
-            string genreInput = Console.ReadLine()?.Trim() ?? string.Empty;
-            if (!string.IsNullOrWhiteSpace(genreInput)) book.Genre = genreInput;
+            string currentGenres = string.Join(", ", book.Genres.Select(g => g.Name));
+            Console.Write($"Genre(s) [{currentGenres}]: ");
+            string genresInput = Console.ReadLine()?.Trim() ?? string.Empty;
+            if (!string.IsNullOrWhiteSpace(genresInput))
+            {
+                book.Genres = genresInput.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                                         .Select(g => new Genre { Name = g })
+                                         .ToList();
+            }
+
+            Console.Write($"Publish Date [{book.PublishDate}]: ");
+            string dateInput = Console.ReadLine()?.Trim() ?? string.Empty;
+            if (!string.IsNullOrWhiteSpace(dateInput))
+            {
+                if (DateOnly.TryParse(dateInput, out var parsedDate))
+                {
+                    book.PublishDate = parsedDate;
+                }
+                else if (int.TryParse(dateInput, out int year) && year > 0)
+                {
+                    book.PublishDate = new DateOnly(year, 1, 1);
+                }
+            }
 
             Console.Write($"ISBN [{book.Isbn}]: ");
             string isbnInput = Console.ReadLine()?.Trim() ?? string.Empty;
             if (!string.IsNullOrWhiteSpace(isbnInput)) book.Isbn = isbnInput;
 
-            Console.Write($"Publisher [{book.Publisher}]: ");
-            string publisherInput = Console.ReadLine()?.Trim() ?? string.Empty;
-            if (!string.IsNullOrWhiteSpace(publisherInput)) book.Publisher = publisherInput;
-
-            Console.Write($"Pages [{book.Pages}]: ");
+            Console.Write($"Total Pages [{book.TotalPages}]: ");
             string pagesInput = Console.ReadLine()?.Trim() ?? string.Empty;
             if (!string.IsNullOrWhiteSpace(pagesInput) && int.TryParse(pagesInput, out int pages))
             {
-                book.Pages = pages;
+                book.TotalPages = pages;
+            }
+
+            Console.Write($"Rating [{book.Rating}]: ");
+            string ratingInput = Console.ReadLine()?.Trim() ?? string.Empty;
+            if (!string.IsNullOrWhiteSpace(ratingInput) && double.TryParse(ratingInput, out double rating))
+            {
+                book.Rating = rating;
             }
 
             _bookService.UpdateBook(book);
@@ -383,13 +436,26 @@ public class ConsoleMenu
 
     private static void DisplayBook(Book book)
     {
-        Console.WriteLine($"{"ID:",-11} {book.Id}");
-        Console.WriteLine($"{"Title:",-11} {book.Title}");
-        Console.WriteLine($"{"Author:",-11} {book.Author}");
-        Console.WriteLine($"{"Year:",-11} {book.Year}");
-        Console.WriteLine($"{"Genre:",-11} {book.Genre}");
-        Console.WriteLine($"{"ISBN:",-11} {book.Isbn}");
-        Console.WriteLine($"{"Publisher:",-11} {book.Publisher}");
-        Console.WriteLine($"{"Pages:",-11} {book.Pages}");
+        string authors = book.Authors != null && book.Authors.Count > 0
+            ? string.Join(", ", book.Authors.Select(a => a.Name))
+            : "N/A";
+
+        string genres = book.Genres != null && book.Genres.Count > 0
+            ? string.Join(", ", book.Genres.Select(g => g.Name))
+            : "N/A";
+
+        string publisher = !string.IsNullOrWhiteSpace(book.Publisher?.Name)
+            ? book.Publisher.Name
+            : "N/A";
+
+        Console.WriteLine($"{"ID:",-15} {book.Id}");
+        Console.WriteLine($"{"Title:",-15} {book.Title}");
+        Console.WriteLine($"{"Author(s):",-15} {authors}");
+        Console.WriteLine($"{"Publisher:",-15} {publisher}");
+        Console.WriteLine($"{"Genre(s):",-15} {genres}");
+        Console.WriteLine($"{"Publish Date:",-15} {book.PublishDate}");
+        Console.WriteLine($"{"ISBN:",-15} {book.Isbn}");
+        Console.WriteLine($"{"Total Pages:",-15} {book.TotalPages}");
+        Console.WriteLine($"{"Rating:",-15} {book.Rating:F2}");
     }
 }

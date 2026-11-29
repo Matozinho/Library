@@ -64,13 +64,13 @@ public class InMemoryBookRepository : IBookRepository
   {
     ArgumentException.ThrowIfNullOrEmpty(author);
 
-    return _books.FindAll(b => b.Author.Contains(author, StringComparison.OrdinalIgnoreCase));
+    return _books.FindAll(b => b.Authors.Any(a => a.Name.Contains(author, StringComparison.OrdinalIgnoreCase)));
   }
 
   public IEnumerable<Book> SearchByPublisher(string publisher)
   {
     ArgumentException.ThrowIfNullOrEmpty(publisher);
 
-    return _books.FindAll(b => b.Publisher.Contains(publisher, StringComparison.OrdinalIgnoreCase));
+    return _books.FindAll(b => b.Publisher.Name.Contains(publisher, StringComparison.OrdinalIgnoreCase));
   }
 }

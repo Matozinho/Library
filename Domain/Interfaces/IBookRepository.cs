@@ -7,6 +7,7 @@ public interface IBookRepository
     // Standard CRUD Operations
     void Add(Book book);
     void BulkLoad(IEnumerable<Book> books);
+    HashSet<string> GetExistingIsbns(IEnumerable<string> isbnsToCheck) => new(); // make the impl optional
     Book? GetById(Guid id);
     IEnumerable<Book> GetAll();
     void Update(Book book);

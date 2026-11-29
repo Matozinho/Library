@@ -2,19 +2,21 @@ namespace Library.Domain.Entities;
 
 public class Book
 {
-    public Guid Id { get; set; } = Guid.NewGuid();
+  public Guid Id { get; set; } = Guid.NewGuid();
 
-    public string Title { get; set; } = string.Empty;
+  public string Title { get; set; } = string.Empty;
 
-    public string Author { get; set; } = string.Empty;
+  public int TotalPages { get; set; } = 0;
 
-    public string Year { get; set; } = string.Empty;
+  public double Rating { get; set; } = 0.0;
 
-    public string Genre { get; set; } = string.Empty;
+  public string Isbn { get; set; } = string.Empty;
 
-    public string Isbn { get; set; } = string.Empty;
+  public DateOnly PublishDate { get; set; } = DateOnly.MaxValue;
 
-    public string Publisher { get; set; } = string.Empty;
+  public Publisher Publisher { get; set; } = new();
 
-    public int Pages { get; set; }
+  public ICollection<Author> Authors { get; set; } = new List<Author>();
+
+  public ICollection<Genre> Genres { get; set; } = new List<Genre>();
 }
