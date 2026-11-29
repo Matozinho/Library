@@ -1,10 +1,22 @@
 using Library.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 
 namespace Library.Infrastructure.Data;
 
 public class LibraryDbContext : DbContext
 {
+  private readonly string _connectionString;
+
+  public LibraryDbContext(IConfiguration? configuration = null)
+  {
+    var connectionString = configuration?.GetConnectionString("DefaultConnection");
+    if (string.IsNullOrEmpty(connectionString))
+      throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
+
+    _connectionString = connectionString;
+  }
+
   public DbSet<Book> Books => Set<Book>();
   public DbSet<Author> Authors => Set<Author>();
   public DbSet<Genre> Genres => Set<Genre>();
@@ -12,8 +24,7 @@ public class LibraryDbContext : DbContext
 
   protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
   {
-    // Cria ou conecta ao banco de dados SQLite local
-    optionsBuilder.UseSqlite("Data Source=library.db");
+    optionsBuilder.UseSqlite(_connectionString);
   }
 
   protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -1,14 +1,28 @@
 using Library.Domain.Interfaces;
+using Library.Infrastructure;
 using Library.Infrastructure.Data;
 using Library.Infrastructure.Repositories;
-using Library.Presentation;
 using Library.Services;
 using Library.Services.Interfaces;
-var context = new LibraryDbContext();
 
-// IBookRepository repository = new InMemoryBookRepository();
-IBookRepository repository = new EfBookRepository(context);
-IBookService bookService = new BookService(repository);
+var builder = WebApplication.CreateBuilder(args);
 
-var menu = new ConsoleMenu(bookService);
-menu.Run();
+builder.Services.AddDbContext<LibraryDbContext>();
+builder.Services.AddScoped<IBookRepository, EfBookRepository>();
+
+builder.Services.AddScoped<IBookService, BookService>();
+
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.MapControllers();
+app.Run();
