@@ -65,6 +65,25 @@ public class HealthController : ControllerBase
 
         return Ok(new HealthSwaggerResponse("Healthy", DateTime.UtcNow));
     }
+
+    [HttpGet("async-demo/{id:int}")]
+    public async Task<IActionResult> GetAsyncDemo(
+        int id,
+        [FromHeader(Name = "X-Request-Id")] string? requestId,
+        CancellationToken cancellationToken)
+    {
+        await Task.Delay(10, cancellationToken);
+        return id <= 0 ? NotFound() : Ok(new { id, requestId, status = "Healthy" });
+    }
+
+    [HttpPost("async-demo")]
+    public async Task<IActionResult> CreateAsyncDemo(
+        [FromBody] HealthPayload payload,
+        CancellationToken cancellationToken)
+    {
+        await Task.Delay(10, cancellationToken);
+        return CreatedAtAction(nameof(GetAsyncDemo), new { id = 1 }, payload);
+    }
 }
 
 public record HealthPayload(string Name, int Value);
